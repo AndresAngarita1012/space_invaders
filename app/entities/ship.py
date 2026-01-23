@@ -17,6 +17,7 @@ class Ship:
         self.moving_right = False
         self.moving_left = False
 
+
     def update_screen_rect(self):
         self.screen_rect = self.screen.get_rect()
         if self.rect.right > self.screen_rect.right:
@@ -26,6 +27,7 @@ class Ship:
             self.rect.left = 0
             self.x = float(self.rect.x)
 
+
     def update(self):
         if self.moving_right and self.rect.right < self.screen_rect.right:
             self.x += self.settings.ship_speed
@@ -33,6 +35,12 @@ class Ship:
             self.x -= self.settings.ship_speed
 
         self.rect.x = self.x
+
+
+    def center_ship(self):
+        self.rect.midbottom = self.screen_rect.midbottom
+        self.x = float(self.rect.x)
+
 
     def blitme(self):
         self.screen.blit(self.image, self.rect)

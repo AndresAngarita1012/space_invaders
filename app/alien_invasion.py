@@ -1,4 +1,6 @@
 import sys, pygame
+from time import sleep
+
 from app.config.settings import Settings
 
 from app.entities.ship import Ship
@@ -19,6 +21,7 @@ class AlienInvasion:
         self.aliens = pygame.sprite.Group()
 
         self.paused = False
+        self.game_active = True
         self.font = pygame.font.Font(None, 72)
 
         self._create_fleet()
@@ -69,7 +72,7 @@ class AlienInvasion:
             self.ship.moving_right = False
         elif event.key == pygame.K_LEFT:
             self.ship.moving_left = False
-    
+
 
     def _handle_window_resize(self, event):
         self.settings.screen_width = event.w
@@ -99,11 +102,32 @@ class AlienInvasion:
             self.bullets.empty()
             self._create_fleet()
 
+
+    def _ship_hit(self):
+        self.bullets.empty()
+        self.aliens.empty()
+
+        self._create_fleet()
+        self.ship.center_ship()
+        sleep(0.5)
+
+
+    def _check_aliens_bottom(self):
+        for alien in self.aliens.sprites():
+            if alien.rect.bottom >= self.settings.screen_height:
+                self._ship_hit()
+                break
+
+
     def _update_aliens(self):
         self._check_fleet_edges()
         self.aliens.update()
 
-    
+        if pygame.sprite.spritecollideany(self.ship, self.aliens):
+            self._ship_hit()
+        self._check_aliens_bottom()
+
+
     def _check_fleet_edges(self):
         for alien in self.aliens.sprites():
             if alien.check_edges():
